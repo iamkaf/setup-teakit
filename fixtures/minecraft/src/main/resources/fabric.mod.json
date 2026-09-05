@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "setup_teakit_test",
+  "version": "0.0.0",
+  "name": "Setup TeaKit test fixture",
+  "environment": "client",
+  "license": "Apache-2.0",
+  "depends": {
+    "fabricloader": ">=0.19.3",
+    "minecraft": "26.2",
+    "java": ">=25",
+    "teakit": ">=0.16.0"
+  }
+}

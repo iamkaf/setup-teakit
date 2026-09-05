@@ -1,0 +1,65 @@
+name: Test setup-teakit
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  minecraft:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Check shell syntax and unsupported runner handling
+        shell: bash
+        run: |
+          bash -n scripts/prepare-linux.sh
+          if RUNNER_OS=Windows bash scripts/prepare-linux.sh > "$RUNNER_TEMP/unsupported-runner.log" 2>&1; then
+            echo 'Unsupported runners must fail before setup' >&2
+            exit 1
+          fi
+          grep -q 'requires an Ubuntu x64 runner' "$RUNNER_TEMP/unsupported-runner.log"
+
+      - uses: ./
+
+      - name: Verify the TeaKit project
+        working-directory: fixtures/minecraft
+        run: ./gradlew teakitDoctor teakitTypecheck --console=plain
+
+      - name: Run a real Minecraft test
+        working-directory: fixtures/minecraft
+        run: >-
+          ./gradlew teakitCheck
+          -Pteakit.node=26.2-fabric
+          -Pteakit.background=true
+          -Pteakit.report=build/teakit/ci-summary.json
+          --console=plain
+
+      - name: Verify runtime evidence and cleanup
+        run: python3 scripts/verify-report.py fixtures/minecraft
+
+      - name: Remove runtime credentials from reports
+        if: always()
+        id: redact
+        run: python3 scripts/redact-reports.py fixtures/minecraft/build/teakit
+
+      - name: Upload TeaKit evidence
+        if: always() && steps.redact.outcome == 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          name: teakit-26.2-fabric
+          path: |
+            fixtures/minecraft/build/teakit/
+            fixtures/minecraft/run/logs/
+            fixtures/minecraft/run/screenshots/
+            fixtures/minecraft/run/crash-reports/
+            !fixtures/minecraft/**/instance.json
+          include-hidden-files: true
+          if-no-files-found: warn

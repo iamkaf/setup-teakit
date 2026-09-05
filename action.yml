@@ -1,0 +1,36 @@
+name: Setup TeaKit
+description: Prepare an Ubuntu runner for real Minecraft tests with TeaKit.
+author: iamkaf
+branding:
+  icon: check-circle
+  color: green
+
+inputs:
+  java-version:
+    description: JDK version for Gradle and TeaKit Runner. Requires Java 21 or newer.
+    required: false
+    default: '25'
+  cache-read-only:
+    description: Read Gradle caches without saving updates. Defaults to true for pull requests and false otherwise.
+    required: false
+    default: ''
+
+runs:
+  using: composite
+  steps:
+    - name: Prepare Linux graphics
+      shell: bash
+      env:
+        CACHE_READ_ONLY: ${{ inputs.cache-read-only }}
+      run: bash "$GITHUB_ACTION_PATH/scripts/prepare-linux.sh"
+
+    - name: Setup Java
+      uses: actions/setup-java@03ad4de0992f5dab5e18fcb136590ce7c4a0ac95 # v5.6.0
+      with:
+        distribution: temurin
+        java-version: ${{ inputs.java-version }}
+
+    - name: Setup Gradle
+      uses: gradle/actions/setup-gradle@3f131e8634966bd73d06cc69884922b02e6faf92 # v6.2.0
+      with:
+        cache-read-only: ${{ inputs.cache-read-only || github.event_name == 'pull_request' }}
