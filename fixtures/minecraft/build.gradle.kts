@@ -1,6 +1,6 @@
 plugins {
     id("net.fabricmc.fabric-loom") version "1.17.12"
-    id("com.iamkaf.teakit") version "0.19.0"
+    id("com.iamkaf.teakit") version "0.22.0"
 }
 
 group = "com.iamkaf.setupteakit"
@@ -14,7 +14,7 @@ dependencies {
     minecraft("com.mojang:minecraft:26.2")
     implementation("net.fabricmc:fabric-loader:0.19.3")
     implementation("net.fabricmc.fabric-api:fabric-api:0.155.2+26.2")
-    runtimeOnly("com.iamkaf.teakit:teakit-fabric:0.19.0+26.2") {
+    runtimeOnly("com.iamkaf.teakit:teakit-fabric:0.22.0+26.2") {
         // This fixture does not need the optional Mod Menu and C2ME development mods.
         exclude(group = "maven.modrinth", module = "modmenu")
         exclude(group = "maven.modrinth", module = "VSNURh3q")
